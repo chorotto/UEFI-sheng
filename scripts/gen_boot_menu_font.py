@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
 gen_boot_menu_font.py - Rasterize crisp anti-aliased Inter typography for
-Sharky Boot Menu (3048x2032 native Xiaomi Pad 6S Pro / sheng) into a compact
+ChoroPad Boot Menu (3048x2032 native Xiaomi Pad 6S Pro / sheng) into a compact
 per-row RLE-compressed C header (Include/SharkyBootMenuFont.h).
 
 Generates:
-  1. Pre-kerned Inter Display SemiBold title run ("Sharky Boot Menu").
+  1. Pre-kerned Inter Display SemiBold title run ("ChoroPad Boot Menu").
   2. Full printable ASCII 0x20..0x7E (95 glyphs) Inter Display Medium glyph
      atlas + exact FreeType subpixel advances & kerning table so Sharky Boot
      Menu can render ANY dynamically discovered OS title (Windows 11, HyperOS,
@@ -280,7 +280,7 @@ def format_u32_array(name: str, vals: list[int]) -> str:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate Inter ASCII RLE font header for Sharky Boot Menu")
+    ap = argparse.ArgumentParser(description="Generate Inter ASCII RLE font header for ChoroPad Boot Menu")
     ap.add_argument("--font", type=str, default=None, help="Path to Inter.ttf")
     args = ap.parse_args()
 
@@ -291,7 +291,7 @@ def main() -> int:
     title_font, title_desc = load_inter(font_path, size=104, weight=600, optical_size=32)
     item_font, item_desc = load_inter(font_path, size=58, weight=500, optical_size=32)
 
-    title = rasterize_title_run("Sharky Boot Menu", title_font, tracking_px=-1.0)
+    title = rasterize_title_run("ChoroPad Boot Menu", title_font, tracking_px=-1.0)
     atlas = rasterize_ascii_atlas(item_font)
 
     print(
@@ -374,7 +374,7 @@ def main() -> int:
         "  sharky_i16 Kern256;     /* Kerning delta in Q8.8 */",
         "} SHARKY_KERN_PAIR;",
         "",
-        "/* Pre-kerned Inter Display SemiBold title: \"Sharky Boot Menu\" */",
+        "/* Pre-kerned Inter Display SemiBold title: \"ChoroPad Boot Menu\" */",
         format_u32_array("gSharkyTitleRowOff", title["row_offsets"]),
         format_u8_array("gSharkyTitleData", title["data"]),
         "static const SHARKY_GLYPH_RUN gSharkyGlyphTitle = {",

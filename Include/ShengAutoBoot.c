@@ -1032,7 +1032,8 @@ ShengPollKey (OUT EFI_INPUT_KEY *Key)
 typedef enum {
   SharkyActionEfi      = 0,
   SharkyActionHyperOs  = 1,
-  SharkyActionFastboot = 2
+  SharkyActionFastboot = 2,
+  SharkyActionMacOs    = 3
 } SHARKY_ENTRY_ACTION;
 
 typedef struct {
@@ -1744,6 +1745,14 @@ ShengTryBootFromAllFs (VOID)
     }
   }
 
+  /* ChoroPad: macOS (UniXNU) lives in boot_b; selecting it switches slot and resets */
+  if (ItemCount < SHARKY_MENU_MAX_ITEMS) {
+    SHARKY_MENU_ITEM *It = &Items[ItemCount++];
+    ZeroMem (It, sizeof (*It));
+    It->Action = SharkyActionMacOs;
+    SharkyCopyLabel (It->Label, sizeof (It->Label), "macOS");
+  }
+
   /* Always provide safe Fastboot entry (misc BCB "bootonce-bootloader") */
   if (ItemCount < SHARKY_MENU_MAX_ITEMS) {
     SHARKY_MENU_ITEM *It = &Items[ItemCount++];
@@ -1772,6 +1781,17 @@ ShengTryBootFromAllFs (VOID)
     if (Handles != NULL) { FreePool (Handles); }
     ShengBootHyperOs ();
     return;
+  }
+  if (Chosen->Action == SharkyActionMacOs) {
+    EFI_HANDLE *BlkHandles = NULL;
+    UINTN BlkCount2 = 0;
+    if (!EFI_ERROR (gBS->LocateHandleBuffer (ByProtocol, &gEfiBlockIoProtocolGuid, NULL, &BlkCount2, &BlkHandles)) && BlkHandles != NULL) {
+      ShengSwitchActiveSlotAllLuns (BlkHandles, BlkCount2, SharkySlotB);
+      FreePool (BlkHandles);
+    }
+    if (Handles != NULL) { FreePool (Handles); }
+    gRT->ResetSystem (EfiResetCold, EFI_SUCCESS, 0, NULL);
+    for (;;) { gBS->Stall (1000000); }
   }
   if (Chosen->Action == SharkyActionFastboot) {
     if (Handles != NULL) { FreePool (Handles); }
