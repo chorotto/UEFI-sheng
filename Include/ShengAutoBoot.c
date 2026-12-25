@@ -175,7 +175,7 @@ ShengBcbReboot (IN CONST CHAR8 *Command)
   }
   ShengClearDloadAndSdi ();
   ShengWatchdogCall (0x84000009ULL, 0, 0); /* PSCI SYSTEM_RESET */
-  gRT->ResetSystem (EfiResetWarm, EFI_SUCCESS, 0, NULL);
+  gRT->ResetSystem (EfiResetCold, EFI_SUCCESS, 0, NULL);
 }
 
 /* Single-slot multi-OS cold-reset-proof reboot into stock HyperOS kernel in the SAME active slot:
@@ -211,7 +211,7 @@ ShengWarmRebootToHyperOs (VOID)
   (VOID)ShengWriteMiscBcb ("");
   ShengClearDloadAndSdi ();
   ShengWatchdogCall (0x84000009ULL, 0, 0); /* Cold PSCI 0.2 SYSTEM_RESET */
-  gRT->ResetSystem (EfiResetWarm, EFI_SUCCESS, 0, NULL);
+  gRT->ResetSystem (EfiResetCold, EFI_SUCCESS, 0, NULL);
 }
 
 /* Pre-boot safety net for Windows 11 26H2 partmgr.sys pelba bug:
