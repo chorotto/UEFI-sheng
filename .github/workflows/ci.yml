@@ -57,8 +57,9 @@ jobs:
 
       - name: Clone Project-Silicium / uefi-sheng base (shallow)
         run: |
-          git clone --depth 1 --branch sheng --recurse-submodules --shallow-submodules \
-            https://github.com/UniXNU/uefi-sheng.git uefi-src
+          git clone --branch sheng https://github.com/UniXNU/uefi-sheng.git uefi-src
+          git -C uefi-src checkout f8cd5789f33614fabee0901fbb512b050efbaa58
+          git -C uefi-src submodule update --init --recursive --depth 1
 
       - name: Patch uefi-sheng for pure Windows 11 ARM64 + Sheng ACPI tables
         run: |
