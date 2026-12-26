@@ -1761,6 +1761,16 @@ ShengTryBootFromAllFs (VOID)
     SharkyCopyLabel (It->Label, sizeof (It->Label), (Cfg.FastbootLabel[0] != '\0') ? Cfg.FastbootLabel : "Fastboot");
   }
 
+  /* ChoroPad: HyperOS first */
+  for (UINT32 I = 1U; I < ItemCount; I++) {
+    if (Items[I].Action == SharkyActionHyperOs) {
+      SHARKY_MENU_ITEM Tmp = Items[I];
+      for (UINT32 J = I; J > 0U; J--) { Items[J] = Items[J - 1U]; }
+      Items[0] = Tmp;
+      break;
+    }
+  }
+
   /* Resolve optional default= selection from \sharky-boot.cfg */
   UINT32 DefaultIdx = 0U;
   if (Cfg.DefaultMatch[0] != '\0') {
