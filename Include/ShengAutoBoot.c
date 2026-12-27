@@ -1800,7 +1800,7 @@ ShengTryBootFromAllFs (VOID)
       FreePool (BlkHandles);
     }
     if (Handles != NULL) { FreePool (Handles); }
-    gRT->ResetSystem (EfiResetWarm, EFI_SUCCESS, 0, NULL);
+    gRT->ResetSystem (EfiResetCold, EFI_SUCCESS, 0, NULL);
     for (;;) { gBS->Stall (1000000); }
   }
   if (Chosen->Action == SharkyActionFastboot) {
