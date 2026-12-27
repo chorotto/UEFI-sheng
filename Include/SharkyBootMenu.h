@@ -893,6 +893,10 @@ SharkyDrawCard (
   if (X1 > (sharky_i32)Fb->Width)  { X1 = (sharky_i32)Fb->Width; }
   if (Y1 > (sharky_i32)Fb->Height) { Y1 = (sharky_i32)Fb->Height; }
 
+  for (sharky_i32 Py = Y0; Py < Y1; Py++) {
+    sharky_u32 *Row = Fb->Pixels + (sharky_usize)Py * (sharky_usize)Fb->Stride;
+    for (sharky_i32 Px = X0; Px < X1; Px++) { Row[Px] = SharkyBgPixel (Fb, Px, Py); }
+  }
   sharky_i32 RadPxCeil = (sharky_i32)((Rad256 + Bw256 + 511) >> 8);
   sharky_i32 FastY0 = R->Y + RadPxCeil;
   sharky_i32 FastY1 = R->Y + R->H - RadPxCeil;
