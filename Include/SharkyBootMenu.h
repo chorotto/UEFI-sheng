@@ -804,12 +804,6 @@ SharkyDrawAsciiString (
   }
 }
 
-static inline sharky_u32 SharkyBgPixel(const SHARKY_FB *Fb,sharky_i32 Px,sharky_i32 Py){
-  sharky_u32 Sx=(sharky_u32)Px*ChoroBgW/Fb->Width;
-  sharky_u32 Sy=(sharky_u32)Py*ChoroBgH/Fb->Height;
-  const sharky_u8 *C=ChoroBgData+(Sy*ChoroBgW+Sx)*3u;
-  return SharkyPackRgb(Fb->Format,C[0],C[1],C[2]);
-}
 static inline void SharkyFillGradient(const SHARKY_FB *Fb){
  for(sharky_i32 Y=0;Y<(sharky_i32)Fb->Height;Y++){sharky_u32 *Row=Fb->Pixels+(sharky_usize)Y*(sharky_usize)Fb->Stride;
  for(sharky_i32 X=0;X<(sharky_i32)Fb->Width;X++)Row[X]=SharkyBgPixel(Fb,X,Y);}
@@ -833,6 +827,12 @@ static inline void SharkyDrawAlpha(const SHARKY_FB *Fb,const sharky_u8 *Data,sha
 static inline void SharkyDrawBgImage(const SHARKY_FB *Fb){
  for(sharky_u32 Py=0;Py<Fb->Height;Py++){sharky_u32 Sy=Py*ChoroBgH/Fb->Height;sharky_u32 *Row=Fb->Pixels+(sharky_usize)Py*(sharky_usize)Fb->Stride;
   for(sharky_u32 Px=0;Px<Fb->Width;Px++){sharky_u32 Sx=Px*ChoroBgW/Fb->Width;const sharky_u8 *C=ChoroBgData+(Sy*ChoroBgW+Sx)*3u;Row[Px]=SharkyPackRgb(Fb->Format,C[0],C[1],C[2]);}}
+}
+static inline sharky_u32 SharkyBgPixel(const SHARKY_FB *Fb,sharky_i32 Px,sharky_i32 Py){
+  sharky_u32 Sx=(sharky_u32)Px*ChoroBgW/Fb->Width;
+  sharky_u32 Sy=(sharky_u32)Py*ChoroBgH/Fb->Height;
+  const sharky_u8 *C=ChoroBgData+(Sy*ChoroBgW+Sx)*3u;
+  return SharkyPackRgb(Fb->Format,C[0],C[1],C[2]);
 }
 /* Draw one rounded matte card with analytical SDF border, optional left vertical
  * rounded accent pill (selected), optional 3px bottom countdown hairline, and dynamic label. */
