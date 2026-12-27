@@ -804,6 +804,7 @@ SharkyDrawAsciiString (
   }
 }
 
+static inline sharky_u32 SharkyBgPixel(const SHARKY_FB *Fb,sharky_i32 Px,sharky_i32 Py);
 static inline void SharkyFillGradient(const SHARKY_FB *Fb){
  for(sharky_i32 Y=0;Y<(sharky_i32)Fb->Height;Y++){sharky_u32 *Row=Fb->Pixels+(sharky_usize)Y*(sharky_usize)Fb->Stride;
  for(sharky_i32 X=0;X<(sharky_i32)Fb->Width;X++)Row[X]=SharkyBgPixel(Fb,X,Y);}
@@ -1139,8 +1140,6 @@ SharkyMenuRenderDynamic (
   /* 1. Fill 100% of screen with solid deep matte obsidian (#0B0D12) */
   SharkyDrawBgImage(Fb);
 
-  /* 2. Render crisp Inter SemiBold title: "Sharky Boot Menu" */
-  }
 
 
   /* 3. Render selectable dynamic OS cards */
