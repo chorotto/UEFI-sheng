@@ -957,7 +957,7 @@ SharkyDrawCard (
   sharky_i32 MaxTextW = R->W - L->TextInsetX - L->TextRightPad;
   SharkyDrawAsciiString (Fb, L->Labels[Index], TextX, CenterY, MaxTextW, L->ScaleNum, L->ScaleDen, TxHex);
   {
-    sharky_i32 Mh=(sharky_i32)(Fb->Height*((Index==1u)?54u:64u)/1200u);
+    sharky_i32 Mh=R->H*((Index==1u)?54:64)/118;
     sharky_i32 Mw=Mh;
     const sharky_u8 *Md=MarkBoltData; sharky_u32 Msw=MarkBoltW; sharky_u32 Msh=MarkBoltH;
     if(Index==0u){Md=MarkAndroidData;Msw=MarkAndroidW;Msh=MarkAndroidH;}
@@ -1057,7 +1057,7 @@ SharkyMenuUpdateHairline (
       sharky_u32 Col = SharkyBlendRgb (Fb->Format, SharkyBgPixel(Fb,Px,Py), SHARKY_COL_CARD_SEL_BD, (sharky_u32)OuterCov*235u/255u);
       sharky_i32 InnerCov = SharkyClampCov255 (D + Bw256);
       if (InnerCov > 0) {
-        Col = SharkyBlendRgb (Fb->Format, Col, SHARKY_COL_CARD_SEL_BG, (sharky_u32)InnerCov*70u/255u);
+        Col = SharkyBlendRgb (Fb->Format, Col, SHARKY_COL_CARD_SEL_BG, (sharky_u32)InnerCov*150u/255u);
         if (ShowHair && Px >= (HairX0 - 2) && Px < (HairX1 + 2)) {
           sharky_i64 Hd = SharkyRoundedRectSdf256 (Px, Py, HairCx256, HairCy256, HairHx256, HairHy256, HairRad256);
           sharky_i32 HairCov = SharkyClampCov255 (Hd);
@@ -1067,7 +1067,7 @@ SharkyMenuUpdateHairline (
           }
         }
         sharky_i64 Pd = SharkyRoundedRectSdf256 (Px, Py, PillCx256, PillCy256, PillHx256, PillHy256, PillRad256);
-        sharky_i32 PillCov = SharkyClampCov255 (Pd);
+        sharky_i32 PillCov = 0; (void)Pd;
         if (PillCov > 0) {
           sharky_u32 EffCov = ((sharky_u32)PillCov * (sharky_u32)InnerCov + 127u) / 255u;
           Col = SharkyBlendRgb (Fb->Format, Col, SHARKY_COL_ACCENT, EffCov);
