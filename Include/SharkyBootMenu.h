@@ -331,10 +331,18 @@ SharkyComputeLayoutDynamic (
 
   sharky_i32 CardX  = (sharky_i32)(Width * 17u / 100u);
   sharky_i32 Card0Y = ((sharky_i32)Height - CardsH) / 2;
+  if (ItemCount == 4u) {
+    CardW = (sharky_i32)(Width * 505u / 1920u);
+    CardH = (sharky_i32)(Height * 118u / 1200u);
+    CardGap = (sharky_i32)(Height * 24u / 1200u);
+    CardX = (sharky_i32)(Width * 325u / 1920u);
+    Card0Y = (sharky_i32)(Height * 300u / 1200u);
+    CardsH = 4 * CardH + 3 * CardGap + (sharky_i32)(Height * 44u / 1200u);
+  }
 
   for (sharky_u32 i = 0u; i < ItemCount; i++) {
     Out->CardRect[i].X = CardX;
-    Out->CardRect[i].Y = Card0Y + (sharky_i32)i * (CardH + CardGap);
+    Out->CardRect[i].Y = Card0Y + (sharky_i32)i * (CardH + CardGap) + ((ItemCount == 4u && i == 3u) ? (sharky_i32)(Height * 44u / 1200u) : 0);
     Out->CardRect[i].W = CardW;
     Out->CardRect[i].H = CardH;
   }
@@ -344,19 +352,19 @@ SharkyComputeLayoutDynamic (
   Out->CardsBounds.W = CardW + 8;
   Out->CardsBounds.H = CardsH + 8;
 
-  Out->CardRadius256  = SharkyScaleI32 (22 * 256, ScaleNum, ScaleDen);
+  Out->CardRadius256  = (ItemCount == 4u) ? (sharky_i32)(Height * 26u * 256u / 1200u) : SharkyScaleI32 (22 * 256, ScaleNum, ScaleDen);
   Out->BorderWidth256 = SharkyScaleI32 (2 * 256,  ScaleNum, ScaleDen);
   if (Out->BorderWidth256 < 320) {
     Out->BorderWidth256 = 320; /* Minimum 1.25px crisp border on low-res screens */
   }
-  Out->PillInsetX = SharkyScaleI32 (30, ScaleNum, ScaleDen);
+  Out->PillInsetX = (ItemCount == 4u) ? (sharky_i32)(Width * 26u / 1920u) : SharkyScaleI32 (30, ScaleNum, ScaleDen);
   Out->PillWidth  = SharkyScaleI32 (7,  ScaleNum, ScaleDen);
   Out->PillHeight = SharkyScaleI32 ((ItemCount >= 5u) ? 48 : 56, ScaleNum, ScaleDen);
   if (Out->PillWidth < 3)   { Out->PillWidth = 3; }
   if (Out->PillHeight < 12) { Out->PillHeight = 12; }
 
-  Out->TextInsetX     = SharkyScaleI32 (42, ScaleNum, ScaleDen);
-  Out->TextRightPad   = SharkyScaleI32 (150, ScaleNum, ScaleDen);
+  Out->TextInsetX     = (ItemCount == 4u) ? (sharky_i32)(Width * 38u / 1920u) : SharkyScaleI32 (42, ScaleNum, ScaleDen);
+  Out->TextRightPad   = (ItemCount == 4u) ? (sharky_i32)(Width * 120u / 1920u) : SharkyScaleI32 (150, ScaleNum, ScaleDen);
   Out->HairlineHeight = SharkyScaleI32 (3,  ScaleNum, ScaleDen);
   if (Out->HairlineHeight < 2) { Out->HairlineHeight = 2; }
 }
@@ -796,10 +804,11 @@ SharkyDrawAsciiString (
   }
 }
 
-static inline sharky_u32 SharkyBgPixel(const SHARKY_FB *Fb, sharky_i32 X, sharky_i32 Y){
- sharky_u32 Tx=Fb->Width?(sharky_u32)X*1000u/Fb->Width:0; sharky_u32 Ty=Fb->Height?(sharky_u32)Y*1000u/Fb->Height:0;
- sharky_u32 T=(Tx*85u+Ty*25u)/110u; if(T>1000u)T=1000u;
- return SharkyPackRgb(Fb->Format,(sharky_u8)(8u+230u*T/1000u),(sharky_u8)(28u+216u*T/1000u),(sharky_u8)(82u+168u*T/1000u));
+static inline sharky_u32 SharkyBgPixel(const SHARKY_FB *Fb,sharky_i32 Px,sharky_i32 Py){
+  sharky_u32 Sx=(sharky_u32)Px*ChoroBgW/Fb->Width;
+  sharky_u32 Sy=(sharky_u32)Py*ChoroBgH/Fb->Height;
+  const sharky_u8 *C=ChoroBgData+(Sy*ChoroBgW+Sx)*3u;
+  return SharkyPackRgb(Fb->Format,C[0],C[1],C[2]);
 }
 static inline void SharkyFillGradient(const SHARKY_FB *Fb){
  for(sharky_i32 Y=0;Y<(sharky_i32)Fb->Height;Y++){sharky_u32 *Row=Fb->Pixels+(sharky_usize)Y*(sharky_usize)Fb->Stride;
@@ -899,7 +908,7 @@ SharkyDrawCard (
 
     for (sharky_i32 Px = X0; Px < X1; Px++) {
       if (InFastY && Px >= FastX0 && Px < FastX1) {
-        Row[Px] = SharkyBlendRgb(Fb->Format,SharkyBgPixel(Fb,Px,Py),BgHex,IsSelected?70u:45u);
+        Row[Px] = SharkyBlendRgb(Fb->Format,SharkyBgPixel(Fb,Px,Py),BgHex,IsSelected?150u:90u);
         continue;
       }
 
@@ -910,10 +919,10 @@ SharkyDrawCard (
         continue;
       }
 
-      sharky_u32 Col = SharkyBlendRgb (Fb->Format, SharkyBgPixel(Fb,Px,Py), BdHex, (sharky_u32)OuterCov*(IsSelected?235u:130u)/255u);
+      sharky_u32 Col = SharkyBlendRgb (Fb->Format, SharkyBgPixel(Fb,Px,Py), BdHex, (sharky_u32)OuterCov*(IsSelected?235u:230u)/255u);
       sharky_i32 InnerCov = SharkyClampCov255 (D + Bw256);
       if (InnerCov > 0) {
-        Col = SharkyBlendRgb (Fb->Format, Col, BgHex, (sharky_u32)InnerCov*(IsSelected?70u:45u)/255u);
+        Col = SharkyBlendRgb (Fb->Format, Col, BgHex, (sharky_u32)InnerCov*(IsSelected?150u:90u)/255u);
 
         if (ShowHair && Py >= (HairY0 - 2) && Py < (HairY1 + 2) && Px >= (HairX0 - 2) && Px < (HairX1 + 2)) {
           sharky_i64 Hd = SharkyRoundedRectSdf256 (Px, Py, HairCx256, HairCy256, HairHx256, HairHy256, HairRad256);
@@ -924,7 +933,7 @@ SharkyDrawCard (
           }
         }
 
-        if (IsSelected) {
+        if (0 && IsSelected) {
           sharky_i64 Pd = SharkyRoundedRectSdf256 (Px, Py, PillCx256, PillCy256, PillHx256, PillHy256, PillRad256);
           sharky_i32 PillCov = SharkyClampCov255 (Pd);
           if (PillCov > 0) {
@@ -943,13 +952,16 @@ SharkyDrawCard (
   sharky_i32 MaxTextW = R->W - L->TextInsetX - L->TextRightPad;
   SharkyDrawAsciiString (Fb, L->Labels[Index], TextX, CenterY, MaxTextW, L->ScaleNum, L->ScaleDen, TxHex);
   {
-    sharky_i32 Ms=SharkyScaleI32(96,L->ScaleNum,L->ScaleDen);
-    sharky_i32 Mx=R->X+R->W-SharkyScaleI32(130,L->ScaleNum,L->ScaleDen);
-    sharky_i32 My=R->Y+(R->H-Ms)/2;
-    if(Index==0u)SharkyDrawAlpha(Fb,MarkAndroidData,MarkAndroidW,MarkAndroidH,Mx,My,Ms,Ms);
-    else if(Index==1u)SharkyDrawAlpha(Fb,MarkWindowsData,MarkWindowsW,MarkWindowsH,Mx,My,Ms,Ms);
-    else if(Index==2u)SharkyDrawAlpha(Fb,MarkAppleData,MarkAppleW,MarkAppleH,Mx,My,Ms,Ms);
-    else if(Index==3u)SharkyDrawAlpha(Fb,MarkBoltData,MarkBoltW,MarkBoltH,Mx,My,Ms,Ms);
+    sharky_i32 Mh=(sharky_i32)(Fb->Height*((Index==1u)?54u:64u)/1200u);
+    sharky_i32 Mw=Mh;
+    const sharky_u8 *Md=MarkBoltData; sharky_u32 Msw=MarkBoltW; sharky_u32 Msh=MarkBoltH;
+    if(Index==0u){Md=MarkAndroidData;Msw=MarkAndroidW;Msh=MarkAndroidH;}
+    else if(Index==1u){Md=MarkWindowsData;Msw=MarkWindowsW;Msh=MarkWindowsH;}
+    else if(Index==2u){Md=MarkAppleData;Msw=MarkAppleW;Msh=MarkAppleH;}
+    Mw=(sharky_i32)((sharky_i64)Mh*(sharky_i64)Msw/(sharky_i64)Msh);
+    sharky_i32 Mx=R->X+R->W-(sharky_i32)(Fb->Width*38u/1920u)-Mw;
+    sharky_i32 My=R->Y+(R->H-Mh)/2;
+    SharkyDrawAlpha(Fb,Md,Msw,Msh,Mx,My,Mw,Mh);
   }
 
 }
@@ -1128,13 +1140,6 @@ SharkyMenuRenderDynamic (
   SharkyDrawBgImage(Fb);
 
   /* 2. Render crisp Inter SemiBold title: "Sharky Boot Menu" */
-  {
-    sharky_i32 Cx=(sharky_i32)(Fb->Width*70u/100u);
-    sharky_i32 Cy=(sharky_i32)Fb->Height/2;
-    if(L->ItemCount>0){
-      sharky_i32 Ix=L->CardRect[0].X;
-      sharky_i32 Iy=L->CardRect[L->ItemCount-1].Y+L->CardRect[L->ItemCount-1].H+SharkyScaleI32(55,L->ScaleNum,L->ScaleDen);
-    }
   }
 
 
