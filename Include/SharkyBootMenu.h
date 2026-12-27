@@ -20,6 +20,7 @@
 #define SHARKY_BOOT_MENU_H
 
 #include "SharkyBootMenuFont.h"
+#include "ChoroLogo.h"
 
 #define SHARKY_MENU_ITEM_COUNT  2u  /* Legacy default count */
 #define SHARKY_MENU_MAX_ITEMS   6u  /* Dynamic multi-OS capacity (1..6 cards) */
@@ -254,7 +255,7 @@ SharkyComputeLayoutDynamic (
   sharky_u32 ScaleNum = MinDim;
   sharky_u32 ScaleDen = SHARKY_MENU_REF_HEIGHT;
 
-  sharky_u32 RefCardW = 860u;
+  sharky_u32 RefCardW = 1100u;
   sharky_u32 RefMaxW  = ((sharky_u32)gSharkyGlyphTitle.Width > RefCardW)
                           ? (sharky_u32)gSharkyGlyphTitle.Width
                           : RefCardW;
@@ -268,7 +269,7 @@ SharkyComputeLayoutDynamic (
   }
   /* Guarantee vertical fit across 1..6 stacked cards on any aspect ratio. */
   sharky_u32 RefTitleGap = (ItemCount >= 5u) ? 60u : ((ItemCount >= 4u) ? 76u : 96u);
-  sharky_u32 RefCardH    = (ItemCount >= 5u) ? 114u : ((ItemCount >= 4u) ? 128u : 138u);
+  sharky_u32 RefCardH    = (ItemCount >= 5u) ? 140u : ((ItemCount >= 4u) ? 170u : 180u);
   sharky_u32 RefCardGap  = (ItemCount >= 5u) ? 20u : ((ItemCount >= 4u) ? 24u : 28u);
   sharky_u32 RefTotalH   = (sharky_u32)gSharkyGlyphTitle.Height + RefTitleGap
                          + ItemCount * RefCardH + (ItemCount - 1u) * RefCardGap;
@@ -795,6 +796,13 @@ static inline void SharkyDrawCenteredText(const SHARKY_FB *Fb,const char *Text,s
  SharkyDrawAsciiString(Fb,Text,CenterX-W/2,CenterY,W+8,ScaleNum,ScaleDen,0xFFFFFFu);
 }
 
+static inline void SharkyDrawAlpha(const SHARKY_FB *Fb,const sharky_u8 *Data,sharky_u32 W,sharky_u32 H,sharky_i32 X,sharky_i32 Y,sharky_i32 DstW,sharky_i32 DstH){
+ for(sharky_i32 Dy=0;Dy<DstH;Dy++){sharky_i32 Py=Y+Dy; if(Py<0||Py>=(sharky_i32)Fb->Height)continue;
+  sharky_u32 Sy=(sharky_u32)Dy*H/(sharky_u32)DstH; sharky_u32 *Row=Fb->Pixels+(sharky_usize)Py*(sharky_usize)Fb->Stride;
+  for(sharky_i32 Dx=0;Dx<DstW;Dx++){sharky_i32 Px=X+Dx; if(Px<0||Px>=(sharky_i32)Fb->Width)continue;
+   sharky_u32 Sx=(sharky_u32)Dx*W/(sharky_u32)DstW; sharky_u32 A=Data[Sy*W+Sx];
+   if(A)Row[Px]=SharkyBlendRgb(Fb->Format,Row[Px],0xFFFFFFu,A);}}
+}
 /* Draw one rounded matte card with analytical SDF border, optional left vertical
  * rounded accent pill (selected), optional 3px bottom countdown hairline, and dynamic label. */
 static inline void
@@ -912,6 +920,16 @@ SharkyDrawCard (
   sharky_i32 CenterY  = R->Y + (R->H / 2);
   sharky_i32 MaxTextW = R->W - L->TextInsetX - L->TextRightPad;
   SharkyDrawAsciiString (Fb, L->Labels[Index], TextX, CenterY, MaxTextW, L->ScaleNum, L->ScaleDen, TxHex);
+  {
+    sharky_i32 Ms=SharkyScaleI32(96,L->ScaleNum,L->ScaleDen);
+    sharky_i32 Mx=R->X+R->W-SharkyScaleI32(130,L->ScaleNum,L->ScaleDen);
+    sharky_i32 My=R->Y+(R->H-Ms)/2;
+    if(Index==0u)SharkyDrawAlpha(Fb,MarkAndroidData,MarkAndroidW,MarkAndroidH,Mx,My,Ms,Ms);
+    else if(Index==1u)SharkyDrawAlpha(Fb,MarkWindowsData,MarkWindowsW,MarkWindowsH,Mx,My,Ms,Ms);
+    else if(Index==2u)SharkyDrawAlpha(Fb,MarkAppleData,MarkAppleW,MarkAppleH,Mx,My,Ms,Ms);
+    else if(Index==3u)SharkyDrawAlpha(Fb,MarkBoltData,MarkBoltW,MarkBoltH,Mx,My,Ms,Ms);
+  }
+
 }
 
 /* Redraw ONLY the 3px bottom countdown hairline band inside the selected card.
@@ -1091,8 +1109,8 @@ SharkyMenuRenderDynamic (
   {
     sharky_i32 Cx=(sharky_i32)(Fb->Width*70u/100u);
     sharky_i32 Cy=(sharky_i32)Fb->Height/2;
-    SharkyDrawCenteredText(Fb,"CHORO PAD",Cx,Cy,L->ScaleNum,L->ScaleDen);
-    SharkyDrawCenteredText(Fb,"MULTI BOOT SYSTEM",Cx,Cy+SharkyScaleI32(90,L->ScaleNum,L->ScaleDen),L->ScaleNum/2,L->ScaleDen);
+    {sharky_i32 Lw=SharkyScaleI32(360,L->ScaleNum,L->ScaleDen);sharky_i32 Lh=Lw*(sharky_i32)ChoroLogoH/(sharky_i32)ChoroLogoW;SharkyDrawAlpha(Fb,ChoroLogoData,ChoroLogoW,ChoroLogoH,Cx-Lw/2,Cy-Lh-SharkyScaleI32(80,L->ScaleNum,L->ScaleDen),Lw,Lh);} SharkyDrawCenteredText(Fb,"CHORO PAD",Cx,Cy+SharkyScaleI32(40,L->ScaleNum,L->ScaleDen),L->ScaleNum,L->ScaleDen);
+    SharkyDrawCenteredText(Fb,"MULTI BOOT SYSTEM",Cx,Cy+SharkyScaleI32(130,L->ScaleNum,L->ScaleDen),L->ScaleNum/2,L->ScaleDen);
     SharkyDrawCenteredText(Fb,"Powered by SharkyWoA / Mu-Silicium",(sharky_i32)Fb->Width/2,(sharky_i32)Fb->Height-SharkyScaleI32(60,L->ScaleNum,L->ScaleDen),L->ScaleNum/2,L->ScaleDen);
     if(L->ItemCount>0){
       sharky_i32 Ix=L->CardRect[0].X;
