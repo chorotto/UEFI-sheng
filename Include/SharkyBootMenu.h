@@ -863,7 +863,6 @@ SharkyDrawCard (
     sharky_i32 PillRight = R->X + L->PillInsetX + L->PillWidth + 2;
     if (FastX0 < PillRight) { FastX0 = PillRight; }
   }
-  sharky_u32 BgPx = SharkyPackHex (Fb->Format, BgHex);
 
   for (sharky_i32 Py = Y0; Py < Y1; Py++) {
     sharky_u32 *Row = Fb->Pixels + (sharky_usize)Py * (sharky_usize)Fb->Stride;
