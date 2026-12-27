@@ -810,7 +810,6 @@ SharkyDrawCard (
   sharky_u32 BgHex = IsSelected ? SHARKY_COL_CARD_SEL_BG : SHARKY_COL_CARD_UNS_BG;
   sharky_u32 BdHex = IsSelected ? SHARKY_COL_CARD_SEL_BD : SHARKY_COL_CARD_UNS_BD;
   sharky_u32 TxHex = IsSelected ? SHARKY_COL_CARD_SEL_TX : SHARKY_COL_CARD_UNS_TX;
-  sharky_u32 CanvasPx = SharkyPackHex (Fb->Format, SHARKY_COL_CANVAS);
 
   sharky_i64 Cx256 = ((sharky_i64)R->X * 2 + (sharky_i64)R->W) << 7;
   sharky_i64 Cy256 = ((sharky_i64)R->Y * 2 + (sharky_i64)R->H) << 7;
@@ -970,7 +969,6 @@ SharkyMenuUpdateHairline (
     return;
   }
 
-  sharky_u32 CanvasPx = SharkyPackHex (Fb->Format, SHARKY_COL_CANVAS);
   sharky_i64 Cx256  = ((sharky_i64)R->X * 2 + (sharky_i64)R->W) << 7;
   sharky_i64 Cy256  = ((sharky_i64)R->Y * 2 + (sharky_i64)R->H) << 7;
   sharky_i64 Hx256  = (sharky_i64)R->W << 7;
