@@ -27,15 +27,15 @@
 #define SHARKY_MENU_REF_HEIGHT  2032u
 
 /* Exact solid matte dark palette (0x00RRGGBB) — ZERO gradients */
-#define SHARKY_COL_CANVAS       0x0B0D12u
+#define SHARKY_COL_CANVAS       0x081C52u
 #define SHARKY_COL_TITLE        0xF4F7FBu
-#define SHARKY_COL_CARD_SEL_BG  0x1A202Cu
-#define SHARKY_COL_CARD_SEL_BD  0x4D8DFFu
+#define SHARKY_COL_CARD_SEL_BG  0xB4DCFFu
+#define SHARKY_COL_CARD_SEL_BD  0xFFFFFFu
 #define SHARKY_COL_CARD_SEL_TX  0xF4F7FBu
-#define SHARKY_COL_CARD_UNS_BG  0x12151Cu
-#define SHARKY_COL_CARD_UNS_BD  0x232936u
-#define SHARKY_COL_CARD_UNS_TX  0x8A94A6u
-#define SHARKY_COL_ACCENT       0x4D8DFFu
+#define SHARKY_COL_CARD_UNS_BG  0xB4DCFFu
+#define SHARKY_COL_CARD_UNS_BD  0xFFFFFFu
+#define SHARKY_COL_CARD_UNS_TX  0xFFFFFFu
+#define SHARKY_COL_ACCENT       0xFFFFFFu
 
 typedef enum {
   SharkyPixelBgrx = 0, /* EFI PixelBlueGreenRedReserved8BitPerColor: LE 0x00RRGGBB */
@@ -313,8 +313,8 @@ SharkyComputeLayoutDynamic (
   Out->TitleRect.W = TitleW;
   Out->TitleRect.H = TitleH;
 
-  sharky_i32 CardX  = ((sharky_i32)Width - CardW) / 2;
-  sharky_i32 Card0Y = TopY + TitleH + TitleGap;
+  sharky_i32 CardX  = (sharky_i32)(Width * 17u / 100u);
+  sharky_i32 Card0Y = ((sharky_i32)Height - CardsH) / 2;
 
   for (sharky_u32 i = 0u; i < ItemCount; i++) {
     Out->CardRect[i].X = CardX;
@@ -339,8 +339,8 @@ SharkyComputeLayoutDynamic (
   if (Out->PillWidth < 3)   { Out->PillWidth = 3; }
   if (Out->PillHeight < 12) { Out->PillHeight = 12; }
 
-  Out->TextInsetX     = SharkyScaleI32 (72, ScaleNum, ScaleDen);
-  Out->TextRightPad   = SharkyScaleI32 (44, ScaleNum, ScaleDen);
+  Out->TextInsetX     = SharkyScaleI32 (42, ScaleNum, ScaleDen);
+  Out->TextRightPad   = SharkyScaleI32 (150, ScaleNum, ScaleDen);
   Out->HairlineHeight = SharkyScaleI32 (3,  ScaleNum, ScaleDen);
   if (Out->HairlineHeight < 2) { Out->HairlineHeight = 2; }
 }
@@ -780,6 +780,21 @@ SharkyDrawAsciiString (
   }
 }
 
+static inline sharky_u32 SharkyBgPixel(const SHARKY_FB *Fb, sharky_i32 X, sharky_i32 Y){
+ sharky_u32 Tx=Fb->Width?(sharky_u32)X*1000u/Fb->Width:0; sharky_u32 Ty=Fb->Height?(sharky_u32)Y*1000u/Fb->Height:0;
+ sharky_u32 T=(Tx*85u+Ty*25u)/110u; if(T>1000u)T=1000u;
+ return SharkyPackRgb(Fb->Format,(sharky_u8)(8u+230u*T/1000u),(sharky_u8)(28u+216u*T/1000u),(sharky_u8)(82u+168u*T/1000u));
+}
+static inline void SharkyFillGradient(const SHARKY_FB *Fb){
+ for(sharky_i32 Y=0;Y<(sharky_i32)Fb->Height;Y++){sharky_u32 *Row=Fb->Pixels+(sharky_usize)Y*(sharky_usize)Fb->Stride;
+ for(sharky_i32 X=0;X<(sharky_i32)Fb->Width;X++)Row[X]=SharkyBgPixel(Fb,X,Y);}
+}
+static inline void SharkyDrawCenteredText(const SHARKY_FB *Fb,const char *Text,sharky_i32 CenterX,sharky_i32 CenterY,sharky_u32 ScaleNum,sharky_u32 ScaleDen){
+ sharky_u32 Len=0; while(Text[Len])Len++;
+ sharky_i32 W=(sharky_i32)(((sharky_i64)SharkyMeasureAscii256(Text,Len)*ScaleNum)/(256*(sharky_i64)ScaleDen));
+ SharkyDrawAsciiString(Fb,Text,CenterX-W/2,CenterY,W+8,ScaleNum,ScaleDen,0xFFFFFFu);
+}
+
 /* Draw one rounded matte card with analytical SDF border, optional left vertical
  * rounded accent pill (selected), optional 3px bottom countdown hairline, and dynamic label. */
 static inline void
@@ -817,7 +832,7 @@ SharkyDrawCard (
   sharky_i32 HairMaxW   = R->W - 2 * HairInsetX;
   if (HairMaxW < 0) { HairMaxW = 0; }
   sharky_i32 HairW = (sharky_i32)(((sharky_i64)HairMaxW * (sharky_i64)ProgressPermille + 500) / 1000);
-  sharky_u32 ShowHair = (IsSelected && ProgressPermille > 0u && HairW >= L->HairlineHeight) ? 1u : 0u;
+  sharky_u32 ShowHair = (Index == 0u && IsSelected && ProgressPermille > 0u && HairW >= L->HairlineHeight) ? 1u : 0u;
   sharky_i32 HairGapBot = SharkyScaleI32 (8, L->ScaleNum, L->ScaleDen);
   if (HairGapBot < 4) { HairGapBot = 4; }
   sharky_i32 HairY1 = R->Y + R->H - HairGapBot;
@@ -856,7 +871,7 @@ SharkyDrawCard (
 
     for (sharky_i32 Px = X0; Px < X1; Px++) {
       if (InFastY && Px >= FastX0 && Px < FastX1) {
-        Row[Px] = BgPx;
+        Row[Px] = SharkyBlendRgb(Fb->Format,SharkyBgPixel(Fb,Px,Py),BgHex,IsSelected?70u:45u);
         continue;
       }
 
@@ -1050,7 +1065,7 @@ SharkyMenuRenderCards (
   }
   for (sharky_u32 i = 0u; i < Count; i++) {
     sharky_u32 IsSel = (i == Selected) ? 1u : 0u;
-    SharkyDrawCard (Fb, L, i, IsSel, IsSel ? ProgressPermille : 0u);
+    SharkyDrawCard (Fb, L, i, IsSel, (i==0u && IsSel) ? ProgressPermille : 0u);
   }
 }
 
@@ -1073,18 +1088,22 @@ SharkyMenuRenderDynamic (
   SharkyComputeLayoutDynamic (Fb->Width, Fb->Height, ItemCount, Labels, L);
 
   /* 1. Fill 100% of screen with solid deep matte obsidian (#0B0D12) */
-  SharkyFillRectSolid (Fb, 0, 0, (sharky_i32)Fb->Width, (sharky_i32)Fb->Height, SHARKY_COL_CANVAS);
+  SharkyFillGradient(Fb);
 
   /* 2. Render crisp Inter SemiBold title: "Sharky Boot Menu" */
-  SharkyDrawGlyphRun (
-    Fb,
-    &gSharkyGlyphTitle,
-    L->TitleRect.X,
-    L->TitleRect.Y,
-    L->ScaleNum,
-    L->ScaleDen,
-    SHARKY_COL_TITLE
-    );
+  {
+    sharky_i32 Cx=(sharky_i32)(Fb->Width*70u/100u);
+    sharky_i32 Cy=(sharky_i32)Fb->Height/2;
+    SharkyDrawCenteredText(Fb,"CHORO PAD",Cx,Cy,L->ScaleNum,L->ScaleDen);
+    SharkyDrawCenteredText(Fb,"MULTI BOOT SYSTEM",Cx,Cy+SharkyScaleI32(90,L->ScaleNum,L->ScaleDen),L->ScaleNum/2,L->ScaleDen);
+    SharkyDrawCenteredText(Fb,"Powered by SharkyWoA / Mu-Silicium",(sharky_i32)Fb->Width/2,(sharky_i32)Fb->Height-SharkyScaleI32(60,L->ScaleNum,L->ScaleDen),L->ScaleNum/2,L->ScaleDen);
+    if(L->ItemCount>0){
+      sharky_i32 Ix=L->CardRect[0].X;
+      sharky_i32 Iy=L->CardRect[L->ItemCount-1].Y+L->CardRect[L->ItemCount-1].H+SharkyScaleI32(55,L->ScaleNum,L->ScaleDen);
+      SharkyDrawAsciiString(Fb,"Volume: Select    Power: Boot",Ix,Iy,L->CardRect[0].W,L->ScaleNum/2,L->ScaleDen,0xFFFFFFu);
+    }
+  }
+
 
   /* 3. Render selectable dynamic OS cards */
   SharkyMenuRenderCards (Fb, L, Selected, ProgressPermille);
