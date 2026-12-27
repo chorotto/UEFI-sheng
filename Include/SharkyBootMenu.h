@@ -877,14 +877,14 @@ SharkyDrawCard (
       sharky_i64 D = SharkyRoundedRectSdf256 (Px, Py, Cx256, Cy256, Hx256, Hy256, Rad256);
       sharky_i32 OuterCov = SharkyClampCov255 (D);
       if (OuterCov == 0) {
-        Row[Px] = CanvasPx;
+        Row[Px] = SharkyBgPixel(Fb,Px,Py);
         continue;
       }
 
-      sharky_u32 Col = SharkyBlendRgb (Fb->Format, CanvasPx, BdHex, (sharky_u32)OuterCov);
+      sharky_u32 Col = SharkyBlendRgb (Fb->Format, SharkyBgPixel(Fb,Px,Py), BdHex, (sharky_u32)OuterCov*(IsSelected?235u:130u)/255u);
       sharky_i32 InnerCov = SharkyClampCov255 (D + Bw256);
       if (InnerCov > 0) {
-        Col = SharkyBlendRgb (Fb->Format, Col, BgHex, (sharky_u32)InnerCov);
+        Col = SharkyBlendRgb (Fb->Format, Col, BgHex, (sharky_u32)InnerCov*(IsSelected?70u:45u)/255u);
 
         if (ShowHair && Py >= (HairY0 - 2) && Py < (HairY1 + 2) && Px >= (HairX0 - 2) && Px < (HairX1 + 2)) {
           sharky_i64 Hd = SharkyRoundedRectSdf256 (Px, Py, HairCx256, HairCy256, HairHx256, HairHy256, HairRad256);
@@ -996,13 +996,13 @@ SharkyMenuUpdateHairline (
       sharky_i64 D = SharkyRoundedRectSdf256 (Px, Py, Cx256, Cy256, Hx256, Hy256, Rad256);
       sharky_i32 OuterCov = SharkyClampCov255 (D);
       if (OuterCov == 0) {
-        Row[Px] = CanvasPx;
+        Row[Px] = SharkyBgPixel(Fb,Px,Py);
         continue;
       }
-      sharky_u32 Col = SharkyBlendRgb (Fb->Format, CanvasPx, SHARKY_COL_CARD_SEL_BD, (sharky_u32)OuterCov);
+      sharky_u32 Col = SharkyBlendRgb (Fb->Format, SharkyBgPixel(Fb,Px,Py), SHARKY_COL_CARD_SEL_BD, (sharky_u32)OuterCov*235u/255u);
       sharky_i32 InnerCov = SharkyClampCov255 (D + Bw256);
       if (InnerCov > 0) {
-        Col = SharkyBlendRgb (Fb->Format, Col, SHARKY_COL_CARD_SEL_BG, (sharky_u32)InnerCov);
+        Col = SharkyBlendRgb (Fb->Format, Col, SHARKY_COL_CARD_SEL_BG, (sharky_u32)InnerCov*70u/255u);
         if (ShowHair && Px >= (HairX0 - 2) && Px < (HairX1 + 2)) {
           sharky_i64 Hd = SharkyRoundedRectSdf256 (Px, Py, HairCx256, HairCy256, HairHx256, HairHy256, HairRad256);
           sharky_i32 HairCov = SharkyClampCov255 (Hd);
