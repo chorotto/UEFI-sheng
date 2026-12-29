@@ -545,12 +545,12 @@ jobs:
           dtb_dst = Path("uefi-src/Resources/DTBs")
           dtb_dst.mkdir(parents=True, exist_ok=True)
           shutil.copy2("winuefi/Resources/sheng.dtb", dtb_dst / "sheng.dtb")
-          # 7. ChoroPad: Choro Lab boot logo (1218x812, within 40% limit) + 1s display
+          # 7. ChoroPad: Choro Lab boot logo (1218x812, within 40% limit) + 2s display
           shutil.copy2("winuefi/Resources/BootLogo.bmp", "uefi-src/Silicon/Silicium/SiliciumPkg/Include/Resources/BootLogo.bmp")
           bm = Path("uefi-src/Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManager.c")
           btxt = bm.read_text().replace("\r\n", "\n")
           old = "  Status = DisplayBootGraphic (BG_SYSTEM_LOGO);\n  if (EFI_ERROR (Status)) {"
-          new = "  Status = DisplayBootGraphic (BG_SYSTEM_LOGO);\n  gBS->Stall (1000000); /* ChoroPad: show logo 1s */\n  if (EFI_ERROR (Status)) {"
+          new = "  Status = DisplayBootGraphic (BG_SYSTEM_LOGO);\n  gBS->Stall (2000000); /* ChoroPad: show logo 2s */\n  if (EFI_ERROR (Status)) {"
           assert btxt.count(old) == 1, "BootManager.c anchor not found"
           bm.write_text(btxt.replace(old, new, 1))
           print("Patched uefi-sheng cleanly for Windows 11 ARM64 + sheng.dtb + AutoBoot")
