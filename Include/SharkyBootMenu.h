@@ -2659,7 +2659,7 @@ SharkyMenuRenderDynamic (
   if (ItemCount == 4u) { /* ChoroPadSeparator + version */
     sharky_i32 Sx0=(sharky_i32)(Fb->Width*345u/1920u), Sx1=(sharky_i32)(Fb->Width*810u/1920u), Sy=(sharky_i32)(Fb->Height*736u/1200u);
     for(sharky_i32 yy=Sy; yy<Sy+2; yy++) for(sharky_i32 xx=Sx0; xx<Sx1; xx++) if(xx>=0&&yy>=0&&xx<(sharky_i32)Fb->Width&&yy<(sharky_i32)Fb->Height) Fb->Pixels[(sharky_usize)yy*Fb->Stride+xx]=SharkyBlendRgb(Fb->Format,SharkyBgPixel(Fb,xx,yy),0xFFFFFFu,180u);
-    SharkyDrawCenteredText(Fb,"V0.8.2",(sharky_i32)(Fb->Width*1845u/1920u),(sharky_i32)(Fb->Height*1150u/1200u),L->ScaleNum*70u/100u,L->ScaleDen);
+    SharkyDrawCenteredText(Fb,"V0.8.4",(sharky_i32)(Fb->Width*1845u/1920u),(sharky_i32)(Fb->Height*1150u/1200u),L->ScaleNum*70u/100u,L->ScaleDen);
   }
 
 
